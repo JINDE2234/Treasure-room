@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from collections import deque
 from pathlib import Path
 from typing import Iterable
 import os
@@ -144,8 +145,10 @@ class MainWindow(QMainWindow):
         self._thread: QThread | None = None
         self._worker: Worker | None = None
         self._results: list[ProcessedVideo] = []
+        self._pending_batches: deque[list[Path]] = deque()
 
         self.output_root = Path.cwd() / "output"
+        self.config_path: Path | None = None
 
         central = QWidget()
         root_layout = QVBoxLayout(central)
@@ -159,14 +162,23 @@ class MainWindow(QMainWindow):
         choose_output_button.clicked.connect(self.choose_output_directory)
         add_files_button = QPushButton("选择视频或文件夹")
         add_files_button.clicked.connect(self.choose_inputs)
+        choose_config_button = QPushButton("选择配置文件")
+        choose_config_button.clicked.connect(self.choose_config_file)
         self.auto_reel_checkbox = QCheckBox("生成总集 highlight reel")
         self.auto_reel_checkbox.setChecked(True)
+        self.config_edit = QLineEdit("使用默认配置")
+        self.config_edit.setReadOnly(True)
 
         toolbar_layout.addWidget(QLabel("输出目录:"))
         toolbar_layout.addWidget(self.output_edit, stretch=1)
         toolbar_layout.addWidget(choose_output_button)
         toolbar_layout.addWidget(add_files_button)
+        toolbar_layout.addWidget(choose_config_button)
         toolbar_layout.addWidget(self.auto_reel_checkbox)
+
+        config_layout = QHBoxLayout()
+        config_layout.addWidget(QLabel("当前配置:"))
+        config_layout.addWidget(self.config_edit, stretch=1)
 
         self.drop_area = DropArea()
         self.drop_area.files_dropped.connect(self.enqueue_paths)
@@ -199,6 +211,7 @@ class MainWindow(QMainWindow):
         bottom_splitter.setSizes([520, 520])
 
         root_layout.addLayout(toolbar_layout)
+        root_layout.addLayout(config_layout)
         root_layout.addWidget(self.drop_area)
         root_layout.addWidget(bottom_splitter, stretch=1)
         root_layout.addWidget(QLabel("运行日志"))
@@ -230,6 +243,18 @@ class MainWindow(QMainWindow):
         if directory:
             self.enqueue_paths([Path(directory)])
 
+    def choose_config_file(self) -> None:
+        selected, _ = QFileDialog.getOpenFileName(
+            self,
+            "选择配置文件",
+            str(Path.cwd()),
+            "TOML 配置 (*.toml);;所有文件 (*)",
+        )
+        if selected:
+            self.config_path = Path(selected)
+            self.config_edit.setText(str(self.config_path))
+            self.log(f"已加载配置文件: {self.config_path}")
+
     def enqueue_paths(self, paths: Iterable[Path]) -> None:
         normalized = [path.resolve() for path in paths]
         if not normalized:
@@ -240,13 +265,17 @@ class MainWindow(QMainWindow):
             self.queue_list.addItem(str(path))
 
         if self._thread is not None:
-            self.log("当前已有任务运行中，新增内容将在本轮结束后再处理。")
+            self._pending_batches.append(normalized)
+            self.log(
+                "当前已有任务运行中，新增内容已加入等待队列，"
+                f"剩余批次数: {len(self._pending_batches)}"
+            )
             return
 
         self.start_worker(normalized)
 
     def start_worker(self, inputs: list[Path]) -> None:
-        config = load_config(None)
+        config = load_config(self.config_path)
         self._thread = QThread(self)
         self._worker = Worker(
             inputs=inputs,
@@ -281,9 +310,15 @@ class MainWindow(QMainWindow):
         )
 
     def on_batch_finished(self) -> None:
+        self.cleanup_worker()
+        if self._pending_batches:
+            next_batch = self._pending_batches.popleft()
+            self.log(f"开始处理等待队列，剩余批次数: {len(self._pending_batches)}")
+            self.start_worker(next_batch)
+            return
+
         self.log("全部任务处理完成。")
         self.statusBar().showMessage("全部任务处理完成")
-        self.cleanup_worker()
 
     def on_failed(self, message: str) -> None:
         self.log(f"错误: {message}")
