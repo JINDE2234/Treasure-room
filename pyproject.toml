@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gamecut"
+version = "0.1.0"
+description = "Extensible game VOD auto-editor built on FFmpeg"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "click>=8.1",
+    "pydantic>=2.0",
+    "pydantic-settings>=2.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=7.0", "ruff>=0.1"]
+
+[project.scripts]
+gamecut = "gamecut.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["gamecut*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
