@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "autovlog"
+version = "0.1.0"
+description = "Auto-generate vlog and short videos from mixed media."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+autovlog = "autovlog.cli:main"
+
+[tool.setuptools]
+packages = ["autovlog"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
