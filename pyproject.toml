@@ -1,0 +1,22 @@
+[project]
+name = "vlogforge"
+version = "0.1.0"
+description = "Auto-generate vlogs and short-form videos from media clips with subtitles and BGM options."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["ruff>=0.4.0"]
+search = ["requests>=2.28.0"]
+
+[project.scripts]
+vlogforge = "vlogforge.cli:main"
+
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["vlogforge*"]

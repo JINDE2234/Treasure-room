@@ -1,0 +1,29 @@
+{
+  "presets": [
+    {
+      "id": "chill_lofi",
+      "name_zh": "轻松 / Lo-fi",
+      "style_keywords": ["轻松", "lofi", "治愈", "日常", "咖啡"],
+      "search_queries": ["royalty free lofi chill background music mp3", "cc0 lofi beat instrumental"]
+    },
+    {
+      "id": "upbeat_pop",
+      "name_zh": "轻快 / 流行感",
+      "style_keywords": ["欢快", "流行", "活力", "旅行", "阳光"],
+      "search_queries": ["royalty free upbeat pop instrumental download", "youtube audio library upbeat no copyright"]
+    },
+    {
+      "id": "cinematic",
+      "name_zh": "电影感 / 情绪",
+      "style_keywords": ["电影感", "情绪", "大片", "叙事"],
+      "search_queries": ["royalty free cinematic emotional instrumental mp3", "cc0 cinematic background music"]
+    },
+    {
+      "id": "tiktok_energy",
+      "name_zh": "短视频高能",
+      "style_keywords": ["抖音", "高能", "卡点", "节奏"],
+      "search_queries": ["royalty free energetic short video background music", "no copyright hype beat 30 seconds"]
+    }
+  ],
+  "notes": "将本仓库 bgm_library/ 目录下放入 .mp3/.m4a/.wav 文件即可作为可选配乐；也可设置环境变量 FREESOUND_API_KEY 启用联网检索（见 README）。"
+}
