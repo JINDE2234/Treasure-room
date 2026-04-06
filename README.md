@@ -4,6 +4,20 @@
 
 ## 快速开始
 
+### 图形界面（上传素材，像软件一样）
+
+安装 Web 依赖后启动本地页面，支持 **拖拽 / 多文件上传**、预览与下载成片：
+
+```bash
+pip install -e ".[ui]"
+vlogforge-web
+# 或：streamlit run vlogforge/web_app.py
+```
+
+浏览器打开终端里提示的地址（一般为 `http://localhost:8501`）。
+
+### 命令行
+
 ```bash
 python3 -m vlogforge.cli ./我的素材夹 --out-dir ./output
 ```
