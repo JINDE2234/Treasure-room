@@ -27,7 +27,10 @@ def main() -> None:
 
     st.set_page_config(page_title="VlogForge", page_icon="🎬", layout="centered")
     st.title("VlogForge")
-    st.caption("上传素材，自动判断可生成 vlog / 短视频，并导出成片（需本机已安装 ffmpeg）")
+    st.caption(
+        "上传素材，自动判断可生成 vlog / 短视频，并导出成片。"
+        " 本地使用需安装 ffmpeg；若部署到云端（如 Streamlit Community Cloud），服务器会安装 ffmpeg，你只需打开网页上传即可。"
+    )
 
     uploads = st.file_uploader(
         "拖拽或点击上传素材",

@@ -4,7 +4,19 @@
 
 ## 快速开始
 
-### 图形界面（上传素材，像软件一样）
+### 不想在电脑里安装？用网页版（推荐）
+
+视频处理必须在 **服务器** 上跑（浏览器里没法装 ffmpeg），所以「纯静态网页」无法完成导出成片。做法是：**把应用部署到免费云端**，你只负责打开链接、在网页里上传。
+
+1. 把本仓库推到你的 GitHub（或 Fork）。
+2. 打开 [Streamlit Community Cloud](https://streamlit.io/cloud)，用 GitHub 登录，**New app**。
+3. Repository 选这个仓库，**Main file path** 填：`streamlit_app.py`。
+4. 保存后等待构建；云端会通过根目录的 `packages.txt` 安装 **ffmpeg**，通过 `requirements.txt` 安装依赖。
+5. 部署完成后会给你一个 **`https://xxx.streamlit.app`** 链接，在任意设备浏览器打开即可 **拖拽上传**，无需在你本机安装 Python。
+
+说明：免费档有资源与上传大小限制；大文件可改用下面「本地界面」。
+
+### 图形界面（本机运行）
 
 安装 Web 依赖后启动本地页面，支持 **拖拽 / 多文件上传**、预览与下载成片：
 

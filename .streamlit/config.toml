@@ -1,0 +1,6 @@
+[server]
+# Larger uploads for video clips (MB)
+maxUploadSize = 500
+
+[browser]
+gatherUsageStats = false
