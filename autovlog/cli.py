@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from dataclasses import asdict
 from pathlib import Path
 
 from autovlog.bgm import BgmOption, local_bgm_options, search_bgm_online
@@ -94,7 +95,7 @@ def main(argv: list[str] | None = None) -> int:
             "decision_reasons": decision.reasons,
             "generated_outputs": generated,
         },
-        "bgm_options": [vars(item) for item in options],
+        "bgm_options": [asdict(item) for item in options],
         "tips": {
             "vlog": "vlog按素材时间顺序拼接，自动生成字幕文件并压制字幕。",
             "short": "短视频时长限制在15~60秒，采用节奏化片段截取增强冲击力。",
