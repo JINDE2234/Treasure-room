@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "treasure-room"
+version = "0.1.0"
+description = "Automatic vlog and short video planning and rough-cut rendering."
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [{name = "Cursor Cloud Agent"}]
+dependencies = []
+
+[project.scripts]
+treasure-room = "treasure_room.cli:main"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
