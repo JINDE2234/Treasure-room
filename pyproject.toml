@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gameplay-highlight-studio"
+version = "0.1.0"
+description = "Automatic gameplay highlight clipping tool"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = []
+
+[project.scripts]
+gameclip = "gameplay_highlight_studio.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["gameplay_highlight_studio*"]

@@ -1,0 +1,25 @@
+[analysis]
+fps = 2.0
+width = 160
+window_seconds = 1.0
+audio_sample_rate = 16000
+
+[scoring]
+audio_weight = 0.55
+motion_weight = 0.45
+score_threshold = 0.58
+detection_percentile = 0.82
+
+[clips]
+padding_seconds = 3.0
+min_seconds = 8.0
+max_seconds = 35.0
+merge_gap_seconds = 6.0
+max_clips = 10
+
+[export]
+make_reel = true
+video_codec = "libx264"
+audio_codec = "aac"
+preset = "veryfast"
+crf = 23
