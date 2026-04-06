@@ -5,7 +5,7 @@ import math
 import shutil
 import subprocess
 import tempfile
-from dataclasses import asdict, dataclass, field
+from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Iterable, Literal
@@ -234,7 +234,7 @@ def _parse_datetime(raw: str | None, fallback: float | None = None) -> datetime:
         parsed = datetime.fromisoformat(normalized)
         if parsed.tzinfo is None:
             return parsed.replace(tzinfo=UTC)
-        return parsed.astimezone(UTC)
+        return parsed
     if fallback is None:
         fallback = datetime.now(tz=UTC).timestamp()
     return datetime.fromtimestamp(fallback, tz=UTC)
@@ -457,6 +457,35 @@ def _compress_durations(durations: list[float], target_total: float, minimum: fl
     return scaled
 
 
+def _expand_durations(durations: list[float], target_total: float, maximum: float) -> list[float]:
+    current = sum(durations)
+    if current >= target_total or not durations:
+        return durations
+    expanded = durations[:]
+    deficit = round(target_total - current, 2)
+    while deficit > 0.01:
+        adjustable = [index for index, value in enumerate(expanded) if value < maximum]
+        if not adjustable:
+            break
+        step = round(deficit / len(adjustable), 2)
+        if step <= 0:
+            step = min(0.1, deficit)
+        progressed = False
+        for index in adjustable:
+            room = round(maximum - expanded[index], 2)
+            if room <= 0:
+                continue
+            delta = min(room, step, deficit)
+            expanded[index] = round(expanded[index] + delta, 2)
+            deficit = round(deficit - delta, 2)
+            progressed = True
+            if deficit <= 0.01:
+                break
+        if not progressed:
+            break
+    return expanded
+
+
 def _pick_bgm_options(style_hint: str, *, preferred_style: str | None = None, count: int = 3) -> list[BgmOption]:
     wanted = (preferred_style or style_hint or "").lower()
     scored: list[tuple[float, dict[str, Any]]] = []
@@ -573,6 +602,7 @@ def build_short_plan(assets: list[Asset], preferred_style: str | None = None) ->
 
     target_duration = min(SHORT_MAX_SECONDS, max(SHORT_MIN_SECONDS, sum(durations)))
     durations = _compress_durations(durations, target_duration, 1.8)
+    durations = _expand_durations(durations, target_duration, 7.5)
 
     clips: list[ClipPlan] = []
     cursor = 0.0
@@ -813,7 +843,7 @@ def _render_clip(
 
 def _concat_segments(segment_paths: list[Path], output_path: Path, bgm_path: Path) -> None:
     concat_file = output_path.parent / f"{output_path.stem}_concat.txt"
-    concat_lines = [f"file '{str(path).replace(\"'\", \"'\\\\''\")}'" for path in segment_paths]
+    concat_lines = [f"file '{_escape_concat_path(path)}'" for path in segment_paths]
     concat_file.write_text("\n".join(concat_lines) + "\n", encoding="utf-8")
     command = [
         "ffmpeg",
@@ -845,6 +875,10 @@ def _concat_segments(segment_paths: list[Path], output_path: Path, bgm_path: Pat
 def _escape_subtitles_path(path: Path) -> str:
     escaped = str(path).replace("\\", "\\\\").replace(":", "\\:").replace("'", "\\'")
     return escaped
+
+
+def _escape_concat_path(path: Path) -> str:
+    return str(path).replace("'", "'\\''")
 
 
 def _render_with_subtitles(video_path: Path, subtitle_path: Path, final_path: Path) -> None:
@@ -917,6 +951,7 @@ def generate_project(
 ) -> ProjectResult:
     assets = load_assets(input_dir=input_dir, manifest_path=manifest_path)
     analysis = analyze_assets(assets)
+    analysis.input_mode = "manifest" if manifest_path else "directory"
     output_root = Path(output_dir)
     output_root.mkdir(parents=True, exist_ok=True)
 
